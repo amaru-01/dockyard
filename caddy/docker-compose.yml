@@ -1,0 +1,53 @@
+# Caddy: the only thing that listens on 80/443. Routes to apps over the "web" network.
+# Needs the shared network first:  docker network create web   (bootstrap.sh does this)
+name: caddy
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    container_name: caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"   # HTTP/3
+    environment:
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in caddy/.env}
+      LOGS_DOMAIN: ${LOGS_DOMAIN:?set LOGS_DOMAIN in caddy/.env}
+      APP_DOMAIN: ${APP_DOMAIN:?set APP_DOMAIN in caddy/.env}
+      DOZZLE_USER: ${DOZZLE_USER:?set DOZZLE_USER in caddy/.env}
+      DOZZLE_HASH: ${DOZZLE_HASH:?run scripts/dozzle-password.sh and put the line in caddy/.env}
+      TLS_DIRECTIVE: ${TLS_DIRECTIVE:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./sites:/etc/caddy/sites:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - web
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:2019/config/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  caddy_data:
+  caddy_config:
+
+networks:
+  web:
+    external: true

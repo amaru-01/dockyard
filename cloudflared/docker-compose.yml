@@ -1,0 +1,35 @@
+# Tunnel mode only. Cloudflare Tunnel makes an OUTBOUND connection, so no inbound ports
+# are needed (works behind CGNAT). In the Cloudflare dashboard point each public hostname at
+#   http://caddy:80
+# The token lives in cloudflared/.env (TUNNEL_TOKEN=...). Do not run `docker compose config`
+# with a real token and paste the output anywhere - it prints the token.
+name: cloudflared
+
+services:
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?put TUNNEL_TOKEN in cloudflared/.env}
+    networks:
+      - web
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 128M
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  web:
+    external: true

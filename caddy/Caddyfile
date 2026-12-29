@@ -1,0 +1,25 @@
+# Values come from caddy/.env (see .env.example). The TLS_DIRECTIVE line is empty for
+# public Let's Encrypt, or "tls internal" in local mode.
+{
+	email {$ACME_EMAIL}
+}
+
+# Dozzle (logs), protected by basic auth
+{$LOGS_DOMAIN} {
+	{$TLS_DIRECTIVE}
+	encode zstd gzip
+	basic_auth {
+		{$DOZZLE_USER} {$DOZZLE_HASH}
+	}
+	reverse_proxy dozzle:8080
+}
+
+# Example app
+{$APP_DOMAIN} {
+	{$TLS_DIRECTIVE}
+	encode zstd gzip
+	reverse_proxy example-app:8000
+}
+
+# More apps: drop a *.caddy file into caddy/sites/ (see README "Add an app")
+import /etc/caddy/sites/*.caddy

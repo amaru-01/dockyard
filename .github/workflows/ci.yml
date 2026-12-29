@@ -1,0 +1,52 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  shellcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: ShellCheck every *.sh
+        run: git ls-files -z '*.sh' | xargs -0 shellcheck -x
+
+  static:
+    name: compose config + caddy validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tests/static.sh
+
+  scripts:
+    name: user scripts + password helper
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tests/scripts.sh
+
+  smoke:
+    name: bootstrap smoke (${{ matrix.image }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["ubuntu:22.04", "ubuntu:24.04", "debian:12"]
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tests/smoke.sh --image "${{ matrix.image }}"
+
+  installer:
+    name: installer (${{ matrix.scenario }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [unsupported, ubuntu24, debian-public]
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tests/install-tests.sh "${{ matrix.scenario }}"

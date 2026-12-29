@@ -1,0 +1,14 @@
+# Minimal systemd-enabled image for testing bootstrap.sh. Deliberately contains
+# NO sudo/curl/ufw/git so the scripts' own prerequisite handling is exercised.
+ARG BASE=ubuntu:24.04
+FROM ${BASE}
+ENV DEBIAN_FRONTEND=noninteractive container=docker
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends systemd systemd-sysv dbus ca-certificates \
+ && rm -rf /var/lib/apt/lists/* \
+ && rm -f /etc/systemd/system/*.wants/* /lib/systemd/system/multi-user.target.wants/* \
+          /lib/systemd/system/sockets.target.wants/*udev* /lib/systemd/system/sockets.target.wants/*initctl* \
+          /lib/systemd/system/sysinit.target.wants/systemd-tmpfiles-setup* 2>/dev/null || true
+STOPSIGNAL SIGRTMIN+3
+VOLUME ["/var/lib/docker"]
+CMD ["/sbin/init"]

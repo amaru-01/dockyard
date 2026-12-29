@@ -1,0 +1,6 @@
+# Local mode, plain HTTP by IP: the logs site is served on port 8081.
+# Selected via COMPOSE_FILE in caddy/.env.
+services:
+  caddy:
+    ports:
+      - "8081:8081"

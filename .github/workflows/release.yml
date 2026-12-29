@@ -1,0 +1,30 @@
+name: release
+
+# Push a tag like v1.0.0. Publishes install.sh pinned to that tag, plus its SHA-256.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pin install.sh to this tag and checksum it
+        env:
+          TAG: ${{ github.ref_name }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          mkdir dist
+          sed -e "s#^VSK_REF_DEFAULT=.*#VSK_REF_DEFAULT=\"${TAG}\"#" \
+              -e "s#github.com/amaru-01/#github.com/${OWNER}/#" install.sh > dist/install.sh
+          grep -q "VSK_REF_DEFAULT=\"${TAG}\"" dist/install.sh
+          (cd dist && sha256sum install.sh > install.sh.sha256)
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" dist/install.sh dist/install.sh.sha256 --generate-notes
