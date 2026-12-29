@@ -90,9 +90,10 @@ scenario_ubuntu24() {
   check "config.env written" cx test -f /opt/vps-starter-kit/config.env
   check_eq "caddy/.env mode 600" 600 "$(cx stat -c %a /opt/vps-starter-kit/caddy/.env)"
   check_eq "caddy/.env owned by deploy" deploy "$(cx stat -c %U /opt/vps-starter-kit/caddy/.env)"
-  check "caddy/.env holds a bcrypt hash" cxs "grep -q \"^DOZZLE_HASH='\\\$2a\\\$\" /opt/vps-starter-kit/caddy/.env"
+  check "caddy/.env holds a bcrypt hash" cxs "grep -Eq \"^DOZZLE_HASH='[\$]2[aby][\$]\" /opt/vps-starter-kit/caddy/.env"
   check "caddy/.env: tls internal" cxs "grep -q '^TLS_DIRECTIVE=tls internal' /opt/vps-starter-kit/caddy/.env"
-  check "plain-text password is nowhere on disk" bash -c "! docker exec $CTR grep -rIl -F -- '$PW' /opt /root/.ssh /etc /home /var/tmp /tmp 2>/dev/null | grep -v '^/root/pw$' | grep -q ."
+  LEAKS=$(docker exec "$CTR" grep -rIl -F -- "$PW" /opt /root /etc /home /var/tmp /tmp 2>/dev/null | grep -v -e '^/root/pw$' -e '^/root/install.sh$' -e '^/root/.bash_history$' -e '^/opt/vps-starter-kit/tests/' || true)
+  check_eq "plain-text password is nowhere on disk (leaks: ${LEAKS:-none})" "" "$LEAKS"
   check "caddy container running" cxs "[ \"\$(docker inspect -f '{{.State.Running}}' caddy)\" = true ]"
   check "dozzle container running" cxs "[ \"\$(docker inspect -f '{{.State.Running}}' dozzle-dozzle-1)\" = true ]"
   check "example-app container running" cxs "[ \"\$(docker inspect -f '{{.State.Running}}' example-app-example-app-1)\" = true ]"
@@ -133,7 +134,7 @@ scenario_ubuntu24() {
   check "caddy publishes no host ports" cxs "[ -z \"\$(docker port caddy)\" ]"
   check_eq "cloudflared/.env mode 600" 600 "$(cx stat -c %a /opt/vps-starter-kit/cloudflared/.env)"
   check "cloudflared/.env has the token" cxs 'grep -q "^TUNNEL_TOKEN=dummy-tunnel-token" /opt/vps-starter-kit/cloudflared/.env'
-  check "cloudflared container exists, on web" cxs "docker network inspect web -f '{{range .Containers}}{{.Name}} {{end}}' | grep -q cloudflared"
+  check "cloudflared container exists and is attached to web" cxs "docker inspect cloudflared-cloudflared-1 -f '{{range \$k,\$v := .NetworkSettings.Networks}}{{\$k}} {{end}}' | grep -qw web"
   check "caddy/.env uses http:// hosts" cxs "grep -q '^APP_DOMAIN=http://example.com' /opt/vps-starter-kit/caddy/.env"
   check "caddy/.env pulls the tunnel override" cxs "grep -q '^COMPOSE_FILE=docker-compose.yml:docker-compose.tunnel.yml' /opt/vps-starter-kit/caddy/.env"
   sleep 5
@@ -245,7 +246,7 @@ scenario_debian_public() {
   UFW=$(cx ufw status)
   check_has "ufw 80/tcp" "80/tcp" "$UFW"
   check_has "ufw 443/udp" "443/udp" "$UFW"
-  check_eq "caddy publishes 80,443 (+udp)" 3 "$(cxs "docker port caddy | wc -l")"
+  check_eq "caddy publishes 80, 443/tcp, 443/udp" 3 "$(cxs "docker port caddy | awk '{print \$1}' | sort -u | wc -l")"
   check "no example app started (--no-apps)" bash -c "! docker exec $CTR docker ps --format '{{.Names}}' | grep -q example-app"
   check "admin user 'admin' (default) exists" cx id admin
   check_eq "mode recorded in config.env" "MODE=public" "$(cx grep '^MODE=' /opt/vps-starter-kit/config.env)"

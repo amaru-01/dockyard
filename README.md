@@ -218,6 +218,7 @@ If SSH stops working (wrong key, a typo in `SSH_PORT`, a provider firewall that 
 - **sudo has no password.** The admin account has no password at all (key login only), so `bootstrap.sh` grants passwordless sudo (`/etc/sudoers.d/90-vsk-<user>`) - like most cloud images do. Set `SUDO_NOPASSWD=no` in `config.env` if you would rather set a password yourself with `passwd`.
 - **Keep `.env` out of git.** `.env`, `config.env`, `*.bak` and `cloudflared/.env` are in `.gitignore`; only `*.env.example` files are tracked. If you fork this repo to keep your own changes, check `git status` before every commit. A leaked token or password should be rotated, not just deleted from history.
 - **Docker bypasses ufw.** A port published by a container (`ports: "8080:80"`) is opened by Docker's own iptables rules, ahead of ufw. Publish only what you mean to; bind databases to `127.0.0.1:5432:5432` or, better, publish nothing and use the `web` network. In tunnel mode Caddy publishes no ports at all.
+- **Secrets passed as container environment** (the Cloudflare tunnel token) are visible to anyone in the `docker` group via `docker inspect` - another reason to keep that group small. The Dozzle password is stored only as a bcrypt hash.
 - **Dozzle** reads the Docker socket. The `:ro` mount stops file writes but not API calls, so keep Dozzle's "actions" off (the default) and keep its password strong. It is only reachable through Caddy's basic auth.
 - **Updates.** Unattended-upgrades installs *security* updates only and **does not reboot**. After kernel updates `/var/run/reboot-required` exists; reboot when convenient. Container images are not updated automatically - `docker compose pull` them.
 - **fail2ban** bans an address for 1 hour after 5 failed SSH logins in 10 minutes. Key-only SSH makes password guessing pointless anyway.
@@ -247,7 +248,7 @@ tests/                  smoke.sh (bootstrap), install-tests.sh, scripts.sh, stat
 ```bash
 bash tests/static.sh                         # compose config + caddy validate (needs docker)
 bash tests/smoke.sh --image ubuntu:24.04     # bootstrap in a systemd container, run twice
-bash tests/smoke.sh --image debian:12 --platform linux/arm64   # arm64 via QEMU
+bash tests/smoke.sh --image debian:12 --platform linux/arm64   # arm64 via QEMU (only dry-run passes; ufw needs real netfilter)
 bash tests/scripts.sh                        # user scripts + password helper
 bash tests/install-tests.sh ubuntu24         # also: unsupported | ubuntu22-pty | debian-public
 ```
@@ -263,7 +264,7 @@ Tests run in privileged systemd containers on someone's PC or a CI runner, which
 - **Cloudflare Tunnel** with a real token and hostnames (tests use a dummy token and talk to Caddy directly).
 - **Swap** (skipped inside containers), **reboots** (that ufw, fail2ban, swap, time zone and Docker come back), and **kernel-dependent behaviour** of ufw/fail2ban bans on a real network path.
 - **Unattended-upgrades actually installing** an update, and the real provider images (cloud-init, forced-command `authorized_keys`, custom sshd/iptables setups) - only generic distro images are used.
-- **arm64 on real hardware** and **Raspberry Pi OS** (arm64 is tested under QEMU emulation; Pi OS 64-bit is "should work, lightly tested").
+- **arm64 on real hardware** and **Raspberry Pi OS**. Under QEMU emulation only architecture detection and `--dry-run` could be exercised: `ufw` cannot run without real netfilter ("Couldn't determine iptables version"), so a full arm64 `bootstrap.sh` run is **untested**. Raspberry Pi OS 64-bit: should work, lightly tested at best.
 
 Treat the first run on a new provider as a test: keep the first SSH session open until you have logged in from a second one.
 

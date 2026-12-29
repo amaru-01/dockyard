@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Tests for scripts/add-user.sh, add-service-user.sh, remove-user.sh, dozzle-password.sh
 # in a plain Debian 12 container (no systemd needed). Usage: tests/scripts.sh [--keep]
+# shellcheck disable=SC2016  # single quotes are deliberate: expansion happens inside the container
 set -uo pipefail
 # shellcheck source=tests/lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
@@ -16,7 +17,7 @@ K=$(mktemp -d); ssh-keygen -q -t ed25519 -N '' -C one -f "$K/one"; ssh-keygen -q
 cxi tee /tmp/one.pub >/dev/null <"$K/one.pub"; cxi tee /tmp/two.pub >/dev/null <"$K/two.pub"
 printf 'not a key\n' | cxi tee /tmp/bad.pub >/dev/null
 S=/opt/kit/scripts
-match() { printf '%s' "$2" | grep -Eq "$1"; }
+match() { grep -Eq "$1" <<<"$2"; }
 
 section "add-user.sh"
 check_not "no args fails" cx $S/add-user.sh
