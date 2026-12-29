@@ -172,7 +172,7 @@ docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile
 
 **Update an app:** `cd apps/myapp && docker compose pull && docker compose up -d`.
 **Update Caddy/Dozzle:** the same, in `caddy/` or `dozzle/`.
-**Update the kit itself:** re-run the installer (it is idempotent and keeps your `.env` files), or `cd /opt/vps-starter-kit && git fetch && git checkout <tag> && sudo ./bootstrap.sh`.
+**Update the kit itself:** re-run the installer (it is idempotent; it regenerates `caddy/.env` from your answers, so have the Dozzle password ready, and leaves your apps' `.env` files alone), or `cd /opt/vps-starter-kit && git fetch && git checkout <tag> && sudo ./bootstrap.sh`.
 **Change the Dozzle password:** `scripts/dozzle-password.sh`, paste the printed line over `DOZZLE_HASH=` in `caddy/.env`, then `docker compose up -d` in `caddy/`.
 
 ## Users

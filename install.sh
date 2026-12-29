@@ -218,6 +218,7 @@ resolve_inputs() {
   is_tz "$TIMEZONE" || die "invalid --timezone '$TIMEZONE'"
   if [ -z "$SWAP" ]; then if interactive; then ask SWAP "Swap size (0 = none)" 2G is_swap; else SWAP=2G; fi; fi
   is_swap "$SWAP" || die "invalid --swap '$SWAP' (e.g. 2G, 512M, 0)"
+  [[ $DOZZLE_USER =~ ^[A-Za-z0-9._-]{1,32}$ ]] || die "invalid VSK_DOZZLE_USER (letters, digits, . _ - only)"
   is_port "$SSH_PORT" || die "invalid VSK_SSH_PORT '$SSH_PORT'"
 
   # SSH key
@@ -310,6 +311,7 @@ install_prereqs() {
 }
 
 fetch_repo() {
+  [[ $REPO_URL != *OWNER* ]] || die "REPO_URL still contains the OWNER placeholder: set VSK_REPO_URL (or use a release copy of install.sh)"
   local g=(git -c "safe.directory=$INSTALL_DIR")
   if [ -d "$INSTALL_DIR/.git" ]; then
     log "updating $INSTALL_DIR to $REF"

@@ -26,4 +26,5 @@ jobs:
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ github.ref_name }}" dist/install.sh dist/install.sh.sha256 --generate-notes
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" dist/install.sh dist/install.sh.sha256 --generate-notes
