@@ -48,9 +48,11 @@ scenario_unsupported() {
   out=$(docker run --rm -i alpine:latest sh -s <"$REPO_DIR/install.sh" 2>&1); rc=$?
   check_eq "alpine sh: non-zero exit" 1 "$rc"
   check_has "alpine sh: tells you to use bash" "must be run with bash" "$out"
-  out=$(docker run --rm -i --platform linux/arm/v7 debian:12 bash -s -- --yes --domain example.com <"$REPO_DIR/install.sh" 2>&1); rc=$?
-  check_eq "32-bit arm userland: non-zero exit" 1 "$rc"
-  check_has "32-bit arm userland: not supported" "Not supported" "$out"
+  # 32-bit userland (e.g. Raspberry Pi OS 32-bit): a dpkg shim reports armhf, so this runs without QEMU
+  out=$(docker run --rm -i debian:12 bash -c 'printf "#!/bin/sh\necho armhf\n" >/usr/local/bin/dpkg; chmod +x /usr/local/bin/dpkg; bash -s -- --yes --domain example.com' <"$REPO_DIR/install.sh" 2>&1); rc=$?
+  check_eq "32-bit userland (armhf): non-zero exit" 1 "$rc"
+  check_has "32-bit userland: not supported" "Not supported" "$out"
+  check_has "32-bit userland: names the architecture" "armhf" "$out"
 }
 
 # ----------------------------------------------------------------------------------
