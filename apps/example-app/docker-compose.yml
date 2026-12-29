@@ -1,0 +1,42 @@
+# Template for one app = one Compose project. Copy this folder, rename the service
+# (service names must be unique on the shared "web" network), then point a Caddy site at it.
+name: example-app
+
+services:
+  example-app:
+    image: traefik/whoami:v1.11
+    command: ["--port", "8000"]
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false     # copy .env.example to .env; secrets live there, never in git
+    networks:
+      - web
+    user: "65534:65534"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 128M
+    healthcheck:
+      # whoami ships no shell, curl or wget, so it cannot probe itself over HTTP. This only proves
+      # the binary runs. For a real app use e.g.: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      test: ["CMD", "/whoami", "-h"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  web:
+    external: true

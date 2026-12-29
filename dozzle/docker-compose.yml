@@ -1,0 +1,41 @@
+# Dozzle: live container logs. NOT published to the host - reached only through Caddy
+# (which adds the password) at dozzle:8080 on the "web" network.
+name: dozzle
+
+services:
+  dozzle:
+    image: amir20/dozzle:v10
+    restart: unless-stopped
+    environment:
+      DOZZLE_NO_ANALYTICS: "true"
+    volumes:
+      # Read-only mount stops file writes, but the Docker API is still powerful.
+      # Dozzle only reads logs unless you enable actions - keep them off.
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - web
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 128M
+    healthcheck:
+      test: ["CMD", "/dozzle", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  web:
+    external: true

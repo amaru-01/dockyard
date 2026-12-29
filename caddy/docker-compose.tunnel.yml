@@ -1,0 +1,5 @@
+# Tunnel mode: Caddy publishes NO host ports (cloudflared reaches it at http://caddy:80
+# inside the "web" network). Selected via COMPOSE_FILE in caddy/.env.
+services:
+  caddy:
+    ports: !reset []
