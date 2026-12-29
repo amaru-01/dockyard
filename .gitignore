@@ -1,0 +1,30 @@
+# Secrets - never commit
+.env
+config.env
+*.env
+!*.env.example
+cloudflared/.env
+*.bak
+
+# Planning / spec / review notes made by AI-assistant skills (kept local)
+docs/superpowers/
+docs/plans/
+docs/specs/
+docs/reviews/
+.superpowers/
+.claude/
+graphify-out/
+PLAN*.md
+SPEC*.md
+REVIEW*.md
+*-plan.md
+*-spec.md
+*-review.md
+*-review-report.md
+SECURITY-REVIEW*.md
+CODE-REVIEW*.md
+NOTES*.md
+
+# Local test scratch
+.tmp/
+*.log
