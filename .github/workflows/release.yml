@@ -20,7 +20,7 @@ jobs:
         run: |
           mkdir dist
           sed -e "s#^VSK_REF_DEFAULT=.*#VSK_REF_DEFAULT=\"${TAG}\"#" \
-              -e "s#github.com/OWNER/#github.com/${OWNER}/#" install.sh > dist/install.sh
+              -e "s#github.com/amaru-01/#github.com/${OWNER}/#" install.sh > dist/install.sh
           grep -q "VSK_REF_DEFAULT=\"${TAG}\"" dist/install.sh
           (cd dist && sha256sum install.sh > install.sh.sha256)
       - name: Publish

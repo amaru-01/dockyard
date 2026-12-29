@@ -1,4 +1,4 @@
-# vps-starter-kit
+# dockyard
 
 A small, hardened Docker server template. One command turns a fresh Ubuntu or Debian VPS into:
 
@@ -30,7 +30,7 @@ It is plain bash and Docker Compose. Read it before you run it - it is short.
    If the domain is on **Cloudflare**, set both records to **DNS only** (grey cloud) - unless you set SSL/TLS mode to **Full (strict)**. With the orange cloud on and the default "Flexible" mode you get redirect loops, because Cloudflare talks plain HTTP to your server.
 2. **Run the installer** as root on the server. It asks a few questions (admin user, domain, email, a Dozzle password, time zone, swap, your SSH public key if root has none), shows a summary, and asks **before changing anything**:
    ```bash
-   curl -fsSL https://raw.githubusercontent.com/<owner>/vps-starter-kit/main/install.sh | sudo bash
+   curl -fsSL https://raw.githubusercontent.com/amaru-01/dockyard/main/install.sh | sudo bash
    ```
    Prefer to read it first? See [Safer install route](#safer-install-route).
 3. **Test the login from a SECOND terminal, before you log out of the first one:**
@@ -50,7 +50,7 @@ Every question is a flag (and a `VSK_*` environment variable). With `--yes` noth
 
 ```bash
 echo 'a-long-password' > /root/dozzle.pw && chmod 600 /root/dozzle.pw
-curl -fsSL https://raw.githubusercontent.com/<owner>/vps-starter-kit/main/install.sh | sudo bash -s -- \
+curl -fsSL https://raw.githubusercontent.com/amaru-01/dockyard/main/install.sh | sudo bash -s -- \
   --yes --domain example.com --email you@example.com \
   --dozzle-password-file /root/dozzle.pw --timezone UTC --swap 2G
 shred -u /root/dozzle.pw
@@ -72,7 +72,7 @@ shred -u /root/dozzle.pw
 | `--dry-run` | `VSK_DRY_RUN=1` | | print the plan, change nothing |
 | `--yes` | `VSK_YES=1` | | no questions |
 
-Environment-only: `VSK_SSH_PORT` (default 22), `VSK_REPO_URL`, `VSK_REF`, `VSK_INSTALL_DIR` (default `/opt/vps-starter-kit`).
+Environment-only: `VSK_SSH_PORT` (default 22), `VSK_REPO_URL`, `VSK_REF`, `VSK_INSTALL_DIR` (default `/opt/dockyard`).
 
 ## Safer install route
 
@@ -80,21 +80,21 @@ Piping a script from the internet into a root shell means trusting the host of t
 
 ```bash
 # 1. Download, read, then run
-curl -fsSLo install.sh https://raw.githubusercontent.com/<owner>/vps-starter-kit/main/install.sh
+curl -fsSLo install.sh https://raw.githubusercontent.com/amaru-01/dockyard/main/install.sh
 less install.sh
 sudo bash install.sh
 
 # 2. Verify a release: each GitHub release attaches install.sh and install.sh.sha256 (the
 #    release copy is pinned to that release's tag)
-curl -fsSLO https://github.com/<owner>/vps-starter-kit/releases/download/<tag>/install.sh
-curl -fsSLO https://github.com/<owner>/vps-starter-kit/releases/download/<tag>/install.sh.sha256
+curl -fsSLO https://github.com/amaru-01/dockyard/releases/download/<tag>/install.sh
+curl -fsSLO https://github.com/amaru-01/dockyard/releases/download/<tag>/install.sh.sha256
 sha256sum -c install.sh.sha256
 sudo bash install.sh
 
 # 3. Clone it and run the pieces yourself
 sudo apt-get install -y git
-sudo git clone https://github.com/<owner>/vps-starter-kit.git /opt/vps-starter-kit
-cd /opt/vps-starter-kit
+sudo git clone https://github.com/amaru-01/dockyard.git /opt/dockyard
+cd /opt/dockyard
 sudo cp config.env.example config.env && sudo nano config.env
 sudo ./bootstrap.sh --dry-run     # shows every change, makes none
 sudo ./bootstrap.sh
@@ -147,7 +147,7 @@ After opening ports, test from **another network** (your phone's mobile data wor
 One app = one folder with its own `docker-compose.yml`, joined to the shared `web` network. Caddy reaches it by service name; the app publishes **no ports**.
 
 ```bash
-cd /opt/vps-starter-kit
+cd /opt/dockyard
 cp -r apps/example-app apps/myapp && cd apps/myapp
 cp .env.example .env && nano .env           # secrets live here, never in git
 nano docker-compose.yml                     # name:, service name (must be unique on `web`!), image, port, limits
@@ -166,13 +166,13 @@ myapp.example.com {
 (Tunnel mode: write the site as `http://myapp.example.com`, and add it as a public hostname in Cloudflare -> `caddy:80`. Local mode with internal TLS: add a `tls internal` line inside the block.) Add a DNS record for `myapp.example.com`, then reload Caddy without downtime:
 
 ```bash
-cd /opt/vps-starter-kit/caddy
+cd /opt/dockyard/caddy
 docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile
 ```
 
 **Update an app:** `cd apps/myapp && docker compose pull && docker compose up -d`.
 **Update Caddy/Dozzle:** the same, in `caddy/` or `dozzle/`.
-**Update the kit itself:** re-run the installer (it is idempotent; it regenerates `caddy/.env` from your answers, so have the Dozzle password ready, and leaves your apps' `.env` files alone), or `cd /opt/vps-starter-kit && git fetch && git checkout <tag> && sudo ./bootstrap.sh`.
+**Update the kit itself:** re-run the installer (it is idempotent; it regenerates `caddy/.env` from your answers, so have the Dozzle password ready, and leaves your apps' `.env` files alone), or `cd /opt/dockyard && git fetch && git checkout <tag> && sudo ./bootstrap.sh`.
 **Change the Dozzle password:** `scripts/dozzle-password.sh`, paste the printed line over `DOZZLE_HASH=` in `caddy/.env`, then `docker compose up -d` in `caddy/`.
 
 ## Users
@@ -232,7 +232,7 @@ If SSH stops working (wrong key, a typo in `SSH_PORT`, a provider firewall that 
 ## Layout
 
 ```
-install.sh              one-command installer (clones to /opt/vps-starter-kit, runs bootstrap)
+install.sh              one-command installer (clones to /opt/dockyard, runs bootstrap)
 bootstrap.sh            server hardening + Docker; reads config.env
 config.env.example      ADMIN_USER, TIMEZONE, SWAP_SIZE, SSH_PORT (+ optional MODE, SSH_KEY_FILE, SUDO_NOPASSWD)
 scripts/                add-user, add-service-user, remove-user, dozzle-password

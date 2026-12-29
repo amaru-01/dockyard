@@ -56,7 +56,7 @@ section "add-service-user.sh"
 check_not "no args fails" cx $S/add-service-user.sh
 check_not "root refused" cx $S/add-service-user.sh root
 check_not "existing login account refused" cx $S/add-service-user.sh alice
-check_not "reserved name refused" cx $S/add-service-user.sh vps-starter-kit
+check_not "reserved name refused" cx $S/add-service-user.sh dockyard
 cx $S/add-service-user.sh myapp >/dev/null 2>&1; RC=$?
 check_eq "myapp created (exit 0)" 0 "$RC"
 check_eq "owns /opt/myapp" myapp "$(cx stat -c %U /opt/myapp)"

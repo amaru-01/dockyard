@@ -60,7 +60,7 @@ cxi() { docker exec -i "$CTR" "$@"; }
 
 # ctr_copy_repo [DEST]   copies the working tree (no .git, no secrets) into the container
 ctr_copy_repo() {
-  local dest=${1:-/opt/vps-starter-kit}
+  local dest=${1:-/opt/dockyard}
   cx rm -rf "$dest"; cx mkdir -p "$dest"
   tar --owner=0 --group=0 -C "$REPO_DIR" --exclude=.git --exclude=docs --exclude='.env' --exclude=config.env -cf - . | cxi tar -xf - -C "$dest"
 }

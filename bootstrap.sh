@@ -195,7 +195,7 @@ step_firewall() {
 step_fail2ban() {
   log "fail2ban"
   write_file /etc/fail2ban/jail.d/10-vsk.local 0644 root:root <<EOF
-# Managed by vps-starter-kit bootstrap.sh
+# Managed by dockyard bootstrap.sh
 [DEFAULT]
 bantime  = 1h
 findtime = 10m
@@ -299,7 +299,7 @@ step_ssh() {
   fi
   local content port_line=""
   [ "$SSH_PORT" = 22 ] || port_line="Port $SSH_PORT"
-  content="# Managed by vps-starter-kit bootstrap.sh - edits here are overwritten on re-run.
+  content="# Managed by dockyard bootstrap.sh - edits here are overwritten on re-run.
 PermitRootLogin no
 PasswordAuthentication no
 KbdInteractiveAuthentication no

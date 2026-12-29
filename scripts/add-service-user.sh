@@ -30,7 +30,7 @@ NAME=${POS[0]}
 [ "$DRY_RUN" = 1 ] || require_root
 valid_username "$NAME" || die "invalid name '$NAME' (lowercase letters, digits, - and _)"
 case $NAME in
-  root|vps-starter-kit) die "'$NAME' is reserved" ;;
+  root|dockyard) die "'$NAME' is reserved" ;;
 esac
 
 if id "$NAME" >/dev/null 2>&1; then

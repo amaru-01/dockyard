@@ -27,9 +27,9 @@ PUB=$(cat "$KEYDIR/id.pub")
 cxi tee /root/test_key >/dev/null <"$KEYDIR/id"; cx chmod 600 /root/test_key
 
 cfg() { # cfg KEY=VAL ... -> config.env
-  printf '%s\n' "$@" | cxi tee /opt/vps-starter-kit/config.env >/dev/null
+  printf '%s\n' "$@" | cxi tee /opt/dockyard/config.env >/dev/null
 }
-BOOT="/opt/vps-starter-kit/bootstrap.sh"
+BOOT="/opt/dockyard/bootstrap.sh"
 BASECFG=(ADMIN_USER=admin TIMEZONE=Europe/Berlin SWAP_SIZE=0 SSH_PORT=22 MODE=public)
 
 # ---- 1. dry-run changes nothing ------------------------------------------
@@ -41,7 +41,7 @@ cxs 'touch /tmp/marker; sleep 1'
 OUT=$(cx "$BOOT" --dry-run 2>&1); RC=$?
 check_eq "dry-run exits 0" 0 "$RC"
 check_has "dry-run prints planned actions" "[dry-run]" "$OUT"
-CHANGED=$(cxs "find /etc /home /root /var/lib/dpkg /var/lib/docker /usr/local /opt -xdev -type f -newer /tmp/marker -not -path '/opt/vps-starter-kit/*' 2>/dev/null | grep -v -e '^/root/.bash_history' | head")
+CHANGED=$(cxs "find /etc /home /root /var/lib/dpkg /var/lib/docker /usr/local /opt -xdev -type f -newer /tmp/marker -not -path '/opt/dockyard/*' 2>/dev/null | grep -v -e '^/root/.bash_history' | head")
 check_eq "dry-run modified no files" "" "$CHANGED"
 check_not "dry-run created no admin user" cx id admin
 check_not "dry-run installed no ufw" cx dpkg -s ufw
@@ -56,7 +56,7 @@ check_not "rejects invalid SSH_PORT" cx "$BOOT" --dry-run
 cfg ADMIN_USER=admin SWAP_SIZE=lots
 check_not "rejects invalid SWAP_SIZE" cx "$BOOT" --dry-run
 check_not "fails without config.env" cx "$BOOT" --dry-run --config /nonexistent
-cx rm -f /opt/vps-starter-kit/config.env
+cx rm -f /opt/dockyard/config.env
 
 # ---- 3. first real run: root has NO key -> must not lock SSH -----------------
 section "real run without any key (must not harden SSH)"

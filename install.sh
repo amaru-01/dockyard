@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# vps-starter-kit installer.
+# dockyard installer.
 #
-#   curl -fsSL https://raw.githubusercontent.com/<owner>/vps-starter-kit/main/install.sh | sudo bash
+#   curl -fsSL https://raw.githubusercontent.com/amaru-01/dockyard/main/install.sh | sudo bash
 #   curl -fsSL .../install.sh | sudo bash -s -- --domain example.com --email you@example.com --yes ...
 #
 # Safer: download it, read it (less install.sh), then run it. See README.
@@ -16,8 +16,8 @@ if [ -z "${BASH_VERSION:-}" ]; then
 fi
 set -euo pipefail
 
-# Release process: replace OWNER and set VSK_REF_DEFAULT to the release tag (e.g. v1.0.0).
-VSK_REPO_URL_DEFAULT="https://github.com/OWNER/vps-starter-kit.git"
+# Release process: the release workflow pins VSK_REF_DEFAULT to the release tag (e.g. v1.0.0).
+VSK_REPO_URL_DEFAULT="https://github.com/amaru-01/dockyard.git"
 VSK_REF_DEFAULT="main"
 
 # ---- output helpers --------------------------------------------------------------
@@ -47,7 +47,7 @@ Usage: install.sh [options]        (each option also has a VSK_* environment var
   --yes                       no questions; missing values fail  VSK_YES=1
   -h, --help
 
-Environment only: VSK_SSH_PORT (22), VSK_REPO_URL, VSK_REF, VSK_INSTALL_DIR (/opt/vps-starter-kit),
+Environment only: VSK_SSH_PORT (22), VSK_REPO_URL, VSK_REF, VSK_INSTALL_DIR (/opt/dockyard),
                   VSK_DOZZLE_USER (admin), VSK_SKIP_IP_CHECK=1
 USAGE
 }
@@ -77,7 +77,7 @@ LOGS_SUB=${VSK_LOGS_SUBDOMAIN:-}; TIMEZONE=${VSK_TIMEZONE:-}; SWAP=${VSK_SWAP:-}
 SSH_KEY_ARG=${VSK_SSH_KEY:-}; PW_FILE=${VSK_DOZZLE_PASSWORD_FILE:-}; MODE=${VSK_MODE:-}
 TOKEN_FILE=${VSK_TUNNEL_TOKEN_FILE:-}; NO_APPS=${VSK_NO_APPS:-0}; DRY_RUN=${VSK_DRY_RUN:-0}; YES=${VSK_YES:-0}
 SSH_PORT=${VSK_SSH_PORT:-22}; REPO_URL=${VSK_REPO_URL:-$VSK_REPO_URL_DEFAULT}; REF=${VSK_REF:-$VSK_REF_DEFAULT}
-INSTALL_DIR=${VSK_INSTALL_DIR:-/opt/vps-starter-kit}; DOZZLE_USER=${VSK_DOZZLE_USER:-admin}
+INSTALL_DIR=${VSK_INSTALL_DIR:-/opt/dockyard}; DOZZLE_USER=${VSK_DOZZLE_USER:-admin}
 LOGS_HOST=""; SSH_KEY_TEXT=""; DOZZLE_PW=""; TUNNEL_TOKEN=""; OS_ID=""; OS_VERSION=""
 
 parse_args() {
